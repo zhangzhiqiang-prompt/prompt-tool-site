@@ -50,6 +50,105 @@ function enhance(raw) {
   return { input, prompt, added, scene: scene ? scene.keys[0] : '通用' };
 }
 
+// ---- 规则式短视频文案生成（/api/wenan）----
+// 输入一句话/主题，出：3 条开场钩子 + 1 段 10 秒口播文案 + 1 个标题 + 拍摄提示。
+// 纯规则，不调任何付费 API。
+const TOPIC_KINDS = [
+  { keys: ['菜市场', '菜场', '市场', '买菜', '做饭', '美食', '吃', '小吃', '早餐'], kind: '美食日常',
+    scenes: ['热气从早点摊上缓缓升起', '摊主手起刀落，案板上的菜还沾着水珠', '人声和叫卖声混在一起，烟火气扑面而来'],
+    feeling: '烟火气', close: '你家楼下的菜市场，也是这个味儿吗？' },
+  { keys: ['雪山', '雪景', '雪原', '雪', '冬天', '滑雪'], kind: '雪景风光',
+    scenes: ['雪粒在阳光下闪闪发亮', '脚印从近处一直伸向远山', '呼出的白气在冷空气里散开'],
+    feeling: '辽阔', close: '这样的雪景，你想和谁一起去看？' },
+  { keys: ['海', '海边', '渔港', '渔船', '沙滩', '日出', '日落'], kind: '海边风光',
+    scenes: ['海浪一层层推上沙滩', '渔船在晨光里慢慢靠岸', '海天相接的地方，太阳正升起来'],
+    feeling: '治愈', close: '下次去海边，你最想带谁？' },
+  { keys: ['火车', '列车', '绿皮', '高铁', '旅行', '自驾', '公路'], kind: '旅行在路上',
+    scenes: ['窗外的风景一帧帧往后退', '铁轨伸向远方，看不到尽头', '车厢里有人睡着了，有人在看风景'],
+    feeling: '自由', close: '你最想坐着火车去哪儿？' },
+  { keys: ['猫', '狗', '宠物', '小狗', '小猫', '动物'], kind: '萌宠动物',
+    scenes: ['它歪着头看你，眼睛亮亮的', '尾巴摇得飞快，藏不住的高兴', '一口吃的就能换来它的全部信任'],
+    feeling: '治愈', close: '你家也有这么一只吗？评论晒出来。' },
+  { keys: ['孩子', '儿子', '女儿', '宝宝', '幼儿园', '上学'], kind: '亲子日常',
+    scenes: ['他踮着脚够桌上的东西，够不着也不放弃', '书包比人还大，走路一晃一晃的', '一句童言无忌，让全家人都笑了'],
+    feeling: '温暖', close: '你家孩子也说过这种话吗？' },
+  { keys: ['赚钱', '副业', '创业', '生意', '摆摊', '开店'], kind: '赚钱搞钱',
+    scenes: ['第一单来的时候，手都在抖', '账本上多了一笔，心里踏实了一点', '天没亮就出门了，回来时街灯都亮了'],
+    feeling: '真实', close: '你也在搞副业吗？现在做到哪一步了？' },
+  { keys: ['雨', '雨夜', '下雨', '霓虹', '夜', '城市', '街头'], kind: '城市夜色',
+    scenes: ['霓虹倒映在湿漉漉的地面上', '雨丝在灯光下反光', '撑伞的人影走过，溅起一小片水花'],
+    feeling: '迷人', close: '雨夜的城市，你最想去哪条街？' },
+];
+
+function detectKind(topic) {
+  return TOPIC_KINDS.find(k => k.keys.some(key => topic.includes(key))) || null;
+}
+
+function generateWenan(raw) {
+  const input = (raw || '').trim();
+  if (!input) return { error: '请先写一句话 / 一个主题' };
+  const kind = detectKind(input);
+  const scenes = kind ? kind.scenes : ['画面里最动人的细节出现了', '镜头慢慢推近，故事开始了', '一个小小的瞬间，让人停了下来'];
+  const feeling = kind ? kind.feeling : '真实';
+  const close = kind ? kind.close : '这样的画面，你想看什么样的？我做出来。';
+  const hooks = [
+    '别划走，' + input + '，第3秒我看呆了。',
+    '你有没有见过，' + input + '？',
+    input + '，看完这10秒你就明白了。',
+  ];
+  const script = [
+    '（开场）' + hooks[1],
+    '（画面）' + scenes[0] + '，' + scenes[1] + '。',
+    '（情绪）这一刻，' + feeling + '得不像话。',
+    '（收尾）' + close,
+  ].join('\n');
+  const title = input + '，看完这10秒我沉默了';
+  const tips = [
+    '第一帧就放钩子画面：人、动作、反差，先留住人再讲故事。',
+    '口播控制在10秒、60字以内，语速放慢半拍，留白比填满更高级。',
+    '结尾一定要留一句互动，评论区有人接话，流量才会接着涨。',
+  ];
+  return { input, kind: kind ? kind.kind : '通用', hooks, script, title, tips };
+}
+
+// ---- 规则式抖音标题生成（/api/biaoti）----
+// 输入一个主题，出 5 条标题，类型固定：悬念、数字、提问、对比、情绪共鸣。
+// 纯规则，不调任何付费 API。
+const TITLE_TYPES = [
+  { type: '悬念', templates: [
+    '{t}，最后1秒我看呆了',
+    '关于{t}，没人告诉你的那一点',
+    '{t}，看到最后才明白',
+  ] },
+  { type: '数字', templates: [
+    '{t}，3个真相，第2个最扎心',
+    '{t}，我总结了5条，条条有用',
+    '只用10秒，讲清楚{t}',
+  ] },
+  { type: '提问', templates: [
+    '{t}到底值不值得？你看完再决定',
+    '为什么人人都爱{t}？答案在这条里',
+    '{t}，你做对了吗？',
+  ] },
+  { type: '对比', templates: [
+    '同样是{t}，为什么他的能火？',
+    '别人拍{t}随手就是爆款，差距在哪',
+    '{t}，新手和老手的区别一眼就能看出来',
+  ] },
+  { type: '情绪共鸣', templates: [
+    '看完{t}，我沉默了',
+    '{t}，看完想起了小时候',
+    '这条{t}，看哭了多少人',
+  ] },
+];
+
+function generateBiaoti(raw) {
+  const input = (raw || '').trim();
+  if (!input) return { error: '请先写一个主题' };
+  const titles = TITLE_TYPES.map(g => ({ type: g.type, text: pick(g.templates).replaceAll('{t}', input) }));
+  return { input, titles };
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let data = '';
@@ -189,6 +288,16 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/enhance') {
       const body = JSON.parse(await readBody(req) || '{}');
       const result = enhance(body.input || body.text || '');
+      return result.error ? sendJson(res, 400, result) : sendJson(res, 200, result);
+    }
+    if (req.method === 'POST' && url.pathname === '/api/wenan') {
+      const body = JSON.parse(await readBody(req) || '{}');
+      const result = generateWenan(body.input || body.text || '');
+      return result.error ? sendJson(res, 400, result) : sendJson(res, 200, result);
+    }
+    if (req.method === 'POST' && url.pathname === '/api/biaoti') {
+      const body = JSON.parse(await readBody(req) || '{}');
+      const result = generateBiaoti(body.input || body.text || '');
       return result.error ? sendJson(res, 400, result) : sendJson(res, 200, result);
     }
     if (req.method === 'POST' && url.pathname === '/api/order') {
