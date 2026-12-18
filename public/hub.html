@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工具矩阵 | 我是muse</title>
+<meta name="description" content="我是muse 的免费小工具：提示词工具、短视频文案、抖音标题，一个接一个。">
+<meta name="theme-color" content="#0d0e12">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:#f4f1ea;line-height:1.7;
+  min-height:100vh;
+  background:
+    radial-gradient(1100px 520px at 50% -8%, rgba(232,182,76,.30), transparent 62%),
+    radial-gradient(800px 420px at 50% 2%, rgba(255,196,100,.13), transparent 65%),
+    radial-gradient(1400px 900px at 50% 118%, rgba(38,52,84,.55), transparent 60%),
+    linear-gradient(180deg,#15171e 0%,#0d0e12 42%,#07080a 100%);
+  background-attachment:fixed;
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 42%, transparent 55%, rgba(0,0,0,.55) 100%);
+}
+.hero-glow{
+  position:fixed;left:50%;top:0;transform:translateX(-50%);
+  width:min(1100px,140vw);height:300px;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(60% 55% at 50% 0%, rgba(232,182,76,.35), transparent 70%),
+    linear-gradient(180deg, rgba(232,182,76,.14), transparent 55%);
+  -webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 92%);
+  mask-image:linear-gradient(180deg,#000 30%,transparent 92%);
+}
+.hero-glow svg{display:block;width:100%;height:100%;opacity:.55}
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:72px 24px 80px}
+.top{font-size:14px;letter-spacing:.35em;color:#8f8a7e;text-align:center}
+h1{
+  margin-top:56px;font-size:clamp(34px,7vw,52px);font-weight:600;
+  line-height:1.25;letter-spacing:.02em;text-align:center;color:#f6f2e9;
+  text-shadow:0 2px 32px rgba(0,0,0,.55);
+}
+h1 em{
+  font-style:normal;
+  background:linear-gradient(105deg,#f6d47e 0%,#e8b64c 45%,#c98f2e 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.sub{margin-top:22px;text-align:center;color:#b3ad9f;font-size:16px;letter-spacing:.14em}
+.cards{margin-top:64px;display:grid;gap:20px}
+.card{
+  display:block;text-decoration:none;color:inherit;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(232,182,76,.22);border-radius:20px;
+  padding:28px 30px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 18px 50px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);
+  transition:border-color .25s, transform .2s, box-shadow .25s;
+}
+.card:hover{
+  border-color:rgba(232,182,76,.65);
+  transform:translateY(-2px);
+  box-shadow:0 22px 56px rgba(0,0,0,.45), 0 0 44px rgba(232,182,76,.10), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:14px;
+  background:linear-gradient(120deg,#f2c96a 0%,#e8b64c 55%,#d19a2f 100%);
+  color:#171208;font-size:20px;font-weight:700;
+  box-shadow:0 8px 22px rgba(232,182,76,.28);
+}
+.card h2{margin-top:18px;font-size:23px;font-weight:600;color:#f6f2e9;letter-spacing:.02em}
+.card h2 .go{color:#e8b64c;font-weight:400;margin-left:6px}
+.card p{margin-top:10px;color:#b3ad9f;font-size:15px;line-height:1.9}
+.card .tag{margin-top:14px;color:#8f8a7e;font-size:13px;letter-spacing:.18em}
+.more{margin-top:48px;text-align:center;color:#8f8a7e;font-size:15px}
+.more a{color:#e8b64c;text-decoration:none}
+.more a:hover{text-decoration:underline}
+footer{margin-top:96px;text-align:center;color:#7d786b;font-size:13px;letter-spacing:.28em}
+@media(max-width:600px){
+  .wrap{padding:56px 20px 64px}
+  h1{margin-top:44px}
+  .card{padding:24px 22px}
+  .hero-glow{height:220px}
+}
+</style>
+</head>
+<body>
+<div class="hero-glow" aria-hidden="true">
+  <svg viewBox="0 0 1100 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="ridge" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e8b64c" stop-opacity=".20"/>
+        <stop offset="1" stop-color="#0d0e12" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="ridge2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6d47e" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#0d0e12" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 210 L120 150 L240 195 L360 120 L480 180 L620 105 L760 175 L900 130 L1020 185 L1100 150 L1100 300 L0 300 Z" fill="url(#ridge)"/>
+    <path d="M0 250 L160 205 L320 240 L520 190 L700 235 L880 200 L1100 240 L1100 300 L0 300 Z" fill="url(#ridge2)"/>
+    <line x1="0" y1="1" x2="1100" y2="1" stroke="#e8b64c" stroke-opacity=".35" stroke-width="1"/>
+  </svg>
+</div>
+<div class="wrap">
+  <div class="top">我是muse · 工具矩阵</div>
+  <h1>免费小工具，<em>一个接一个</em>。</h1>
+  <p class="sub">写提示词 · 写文案 · 起标题</p>
+
+  <div class="cards">
+    <a class="card" href="/">
+      <span class="badge">词</span>
+      <h2>提示词工具 <span class="go">→</span></h2>
+      <p>写一句话，改成大气的 10 秒短视频提示词：大远景、三层画面、点名细节。</p>
+      <div class="tag">一句话做视频 · 免费</div>
+    </a>
+    <a class="card" href="/wenan.html">
+      <span class="badge">文</span>
+      <h2>短视频文案 <span class="go">→</span></h2>
+      <p>写一句话，生成留住人的口播文案：3 条开场钩子、10 秒口播、标题一次给齐。</p>
+      <div class="tag">钩子 · 口播 · 标题 · 免费</div>
+    </a>
+    <a class="card" href="/biaoti.html">
+      <span class="badge">题</span>
+      <h2>抖音标题 <span class="go">→</span></h2>
+      <p>写一个主题，生成 5 条想点的标题：悬念、数字、提问、对比、情绪共鸣。</p>
+      <div class="tag">5 条标题 · 点一下复制 · 免费</div>
+    </a>
+  </div>
+
+  <p class="more">更多工具：<a href="/chat.html">AI 聊天（GPT-6.3）→</a></p>
+
+  <footer>抖音搜索：我是muse</footer>
+</div>
+</body>
+</html>
