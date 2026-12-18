@@ -1,0 +1,1 @@
+{"description":"10秒短视频提示词工具站：把一句话变成大气的视频提示词，并接单。纯 Node，无外部依赖，可跑在 Cloady 免费档。","engines":{"node":">=18"},"main":"server.js","name":"prompt-tool-site","scripts":{"start":"node server.js"},"version":"1.0.0"}
